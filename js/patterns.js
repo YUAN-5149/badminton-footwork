@@ -309,7 +309,7 @@ const PATTERNS = [
         L:[3.6,4.15], face:75 },
       { label:"④ 起跳殺球", desc:"起跳於最高點殺球，身體往前送，左腳落在前方", photo:"img/real/fh_rear_5.jpg",
         tip:"殺球的重心是往前的，空中換腳讓左腳往前落地，為衝網做準備",
-        jump:true, hit:[4.3,4.4], L:[3.55,3.85], R:[4.1,4.05], face:15,
+        jump:true, overhead:true, hit:[4.1,3.4], L:[3.55,3.85], R:[4.1,4.05], face:15,
         timing:{L:[0.05,0.78], R:[0.15,1]}, dur:1.4 },
       { label:"⑤ 右腳前衝", desc:"落地後不停頓，右腳立刻向網前大步衝", photo:"img/real/smash_net_5.jpg",
         tip:"左腳落地就蹬，拍子舉在前方頭部高度",

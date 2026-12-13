@@ -85,7 +85,7 @@ function arrow(a,b,color,alpha=1,w=2){
   ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(ex+ux*8,ey+uy*8); ctx.lineTo(ex-uy*5,ey+ux*5); ctx.lineTo(ex+uy*5,ey-ux*5); ctx.fill(); ctx.restore();
 }
-function drawPlayer(L,R,face,scale,racketDir,liftL,liftR,over=0){
+function drawPlayer(L,R,face,scale,racketDir,liftL,liftR,over=0,side=-1){
   const cx=(L[0]+R[0])/2, cy=(L[1]+R[1])/2, f=fwd(face), r=right(face);
   footShape(L[0],L[1],face,"#14A098",{lift:liftL}); footShape(R[0],R[1],face,"#E8711A",{lift:liftR});
   const BS=1.45; ctx.save(); ctx.translate(X(cx),Y(cy)); ctx.scale(scale*BS,scale*BS);
@@ -106,8 +106,9 @@ function drawPlayer(L,R,face,scale,racketDir,liftL,liftR,over=0){
   // 右手＋球拍（世界座標）
   scale = BS*(1+(scale-1)*0.3); const sh=[cx+r[0]*0.26*scale, cy+r[1]*0.26*scale];
   let hand=[sh[0]+(racketDir[0]*0.25)*scale, sh[1]+(racketDir[1]*0.25)*scale], elbow=null;
-  if(over>0){ // 頭頂擊球：右臂繞過頭頂，手到左肩上方
-    const oh=[cx-r[0]*0.3*scale+f[0]*0.12*scale, cy-r[1]*0.3*scale+f[1]*0.12*scale];
+  if(over>0){ // side=-1 頭頂擊球：右臂繞過頭頂到左肩上方；side=1 正手高手擊球：手舉在右肩上方前側
+    const k = side<0 ? -0.3 : 0.12;
+    const oh=[cx+r[0]*k*scale+f[0]*0.12*scale, cy+r[1]*k*scale+f[1]*0.12*scale];
     elbow=[lerp((sh[0]+hand[0])/2, cx+f[0]*0.04*scale, over), lerp((sh[1]+hand[1])/2, cy+f[1]*0.04*scale, over)];
     hand=[lerp(hand[0],oh[0],over), lerp(hand[1],oh[1],over)]; }
   const head=[hand[0]+racketDir[0]*0.55*scale, hand[1]+racketDir[1]*0.55*scale];
@@ -168,7 +169,9 @@ function render(){
   if(s.hit){
     const cx=(feet.L[0]+feet.R[0])/2, cy=(feet.L[1]+feet.R[1])/2;
     const toHit=[s.hit[0]-cx, s.hit[1]-cy], n=Math.hypot(...toHit)||1, th=[toHit[0]/n,toHit[1]/n];
-    const back= s.around ? [-f[0]*0.7-r[0]*0.3, -f[1]*0.7-r[1]*0.3] : [-f[0]*0.5+r[0]*0.7, -f[1]*0.5+r[1]*0.7];
+    const back= s.around ? [-f[0]*0.7-r[0]*0.3, -f[1]*0.7-r[1]*0.3]
+              : s.overhead ? [-f[0]*0.85+r[0]*0.25, -f[1]*0.85+r[1]*0.25]
+              : [-f[0]*0.5+r[0]*0.7, -f[1]*0.5+r[1]*0.7];
     rd = p<HIT ? [lerp(rd[0],back[0],clamp(p/0.4)), lerp(rd[1],back[1],clamp(p/0.4))]
                : [lerp(back[0],th[0],clamp((p-HIT)/0.12)), lerp(back[1],th[1],clamp((p-HIT)/0.12))];
     // 羽球
@@ -179,8 +182,8 @@ function render(){
         ctx.beginPath(); ctx.moveTo(X(s.hit[0])+Math.cos(an)*r1, Y(s.hit[1])+Math.sin(an)*r1); ctx.lineTo(X(s.hit[0])+Math.cos(an)*r2, Y(s.hit[1])+Math.sin(an)*r2); ctx.stroke(); } } }
   }
   { const n=Math.hypot(...rd)||1; rd=[rd[0]/n, rd[1]/n]; }
-  const over = s.around ? Math.min(clamp((p-0.2)/0.3), clamp((1-p)/0.2)) : 0;
-  drawPlayer(feet.L, feet.R, face, scale, rd, lift.L, lift.R, over);
+  const over = (s.around||s.overhead) ? Math.min(clamp((p-0.2)/0.3), clamp((1-p)/0.2)) : 0;
+  drawPlayer(feet.L, feet.R, face, scale, rd, lift.L, lift.R, over, s.around ? -1 : 1);
   // 腳跟先著地提示
   if(s.heel && p>0.65){ const ft=feet[s.heel], ff=fwd(face), hx=ft[0]-ff[0]*0.1, hy=ft[1]-ff[1]*0.1, pul=0.18+0.05*Math.sin(performance.now()/120);
     ctx.strokeStyle="#D62828"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(X(hx),Y(hy),pul*S,0,7); ctx.stroke();
