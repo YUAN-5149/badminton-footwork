@@ -351,7 +351,7 @@ const PATTERNS = [
         L:[2.1,4.45], face:50 },
       { label:"④ 起跳頭頂殺球", desc:"起跳，拍子繞過頭頂在左肩上方殺球，左腳落在前方", photo:"img/real/bh_smash_4.jpg",
         tip:"上身往左側彎，手臂繞過頭頂向下壓；空中換腳讓左腳往前落地",
-        jump:true, hit:[1.65,4.75], L:[1.85,4.1], R:[2.45,4.35], face:0,
+        jump:true, around:true, hit:[1.6,3.9], L:[1.85,4.1], R:[2.45,4.35], face:0,
         timing:{L:[0.05,0.78], R:[0.15,1]}, dur:1.4 },
       { label:"⑤ 右腳前衝", desc:"落地不停頓，右腳向左前方大步衝", photo:"img/real/smash_net_5.jpg",
         tip:"左腳落地就蹬，邊衝邊換反手握拍、舉高拍頭",
