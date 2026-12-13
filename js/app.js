@@ -172,6 +172,15 @@ function render(){
     const back= s.around ? [-f[0]*0.7-r[0]*0.3, -f[1]*0.7-r[1]*0.3]
               : s.overhead ? [-f[0]*0.85+r[0]*0.25, -f[1]*0.85+r[1]*0.25]
               : [-f[0]*0.5+r[0]*0.7, -f[1]*0.5+r[1]*0.7];
+    if((s.around||s.overhead) && p>=HIT-0.08){
+      // 高手揮拍：用角度內插，從後方經過持拍側（正手經右側、頭頂經左側）轉到擊球方向
+      const via = s.around ? [-r[0],-r[1]] : r;
+      const a0=Math.atan2(back[1],back[0]), a1=Math.atan2(th[1],th[0]);
+      let d=a1-a0; while(d>Math.PI) d-=2*Math.PI; while(d<=-Math.PI) d+=2*Math.PI;
+      const alt = d>0 ? d-2*Math.PI : d+2*Math.PI, mid=x=>[Math.cos(a0+x/2),Math.sin(a0+x/2)];
+      const dot=v=>v[0]*via[0]+v[1]*via[1]; if(dot(mid(alt))>dot(mid(d))) d=alt;
+      const a=a0+d*clamp((p-HIT+0.08)/0.08); rd=[Math.cos(a),Math.sin(a)];
+    } else
     rd = p<HIT ? [lerp(rd[0],back[0],clamp(p/0.4)), lerp(rd[1],back[1],clamp(p/0.4))]
                : [lerp(back[0],th[0],clamp((p-HIT)/0.12)), lerp(back[1],th[1],clamp((p-HIT)/0.12))];
     // 羽球
