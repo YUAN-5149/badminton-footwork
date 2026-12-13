@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>羽球單打步法動畫教室</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>🏸 羽球單打步法動畫教室</h1>
+  <span>右手持拍男性球員・俯視動畫＋寫實分解照＋語音訣竅導覽</span>
+  <a id="videoLink" class="vlink" target="_blank">🎬 教學影片</a>
+</header>
+<nav id="tabs"></nav>
+<main>
+  <div id="courtWrap">
+    <canvas id="court"></canvas>
+    <div class="ctrl">
+      <button id="prev">⏮ 上一步</button>
+      <button id="play" class="main">▶ 播放</button>
+      <button id="next">下一步 ⏭</button>
+      <button id="restart">↺ 從頭</button>
+      <label>速度 <input id="speed" type="range" min="0.25" max="2" step="0.25" value="0.75"> <span id="spd">0.75x</span></label>
+      <label><input id="loop" type="checkbox" checked> 循環</label>
+      <label><input id="trail" type="checkbox" checked> 腳印軌跡</label>
+      <label><input id="voice" type="checkbox" checked> 🔊 語音導覽</label>
+    </div>
+    <div id="voiceHint" class="hint" style="display:none">瀏覽器擋住自動播放聲音：點一下畫面任一處即可開啟語音</div>
+    <div style="display:none">
+    </div>
+    <div class="legend">
+      <span class="dot" style="background:var(--R)"></span>右腳
+      <span class="dot" style="background:var(--L)"></span>左腳
+      <span class="dot" style="background:#fff;border:2px dashed #888"></span>虛線＝下一步要踩的位置
+      ｜ 空白鍵 播放/暫停、← → 逐步
+    </div>
+    <div id="coord">點球場任一處可取得座標（新增步法時用）</div>
+  </div>
+  <div class="side">
+    <h2 id="pname"></h2>
+    <p class="desc" id="pdesc"></p>
+    <div class="photoCard">
+      <img id="photo" alt="寫實分解動作">
+      <div class="photoCap" id="photoCap"></div>
+    </div>
+    <div class="tipBox" id="tipBox">💡 <span id="tip"></span></div>
+    <div class="cols">
+      <ol id="steps"></ol>
+      <div class="keys">
+        <h3>🎯 跑位訣竅</h3><ul id="keys"></ul>
+        <h3 class="bad">⚠️ 常見錯誤</h3><ul id="mistakes"></ul>
+      </div>
+    </div>
+    <details id="cartoon">
+      <summary>🖼 卡通分格示意圖對照</summary>
+      <div class="frames">
+        <div id="frame"></div>
+        <div id="strip"><img id="stripImg" alt=""><div id="hl"></div></div>
+      </div>
+    </details>
+    <details>
+      <summary>➕ 如何新增步法（擴充說明）</summary>
+      <p>打開 <code>js/patterns.js</code>，找到 <code>PATTERNS</code> 陣列，複製一個區塊改內容即可。座標單位為公尺：
+      <b>x</b> 由左邊線 0 到右邊線 6.10，<b>y</b> 由球網 0 到底線 6.70（球員背對鏡頭、面向上方球網，所以左邊是反手、右邊是正手）。
+      <b>face</b> 是身體面向角度：0＝面向球網、90＝面向右、-90＝面向左、±180＝背對球網（往左轉身用負數、往右轉身用正數，動畫會依數值轉身）。</p>
+<pre>{
+  id: "my_new",                 // 代號
+  name: "反手網前三步",          // 分頁名稱
+  desc: "說明文字",
+  image: "img/xxx.png",          // 可省略：分格示意圖
+  box: [x0,y0,x1,y1],            // 圖中有內容的範圍（0~1 比例）
+  edges: [0,0.25,0.5,0.75,1],    // 各分格左右邊界（0~1 比例）
+  start: { L:[2.8,3.5], R:[3.3,3.5], face:0 },
+  steps: [
+    { label:"① 啟動步", desc:"…", hop:true, panel:0 },
+    { label:"② 右腳…", desc:"…", R:[3.6,3.1], face:35, panel:1 },
+    { label:"④ 擊球", desc:"…", R:[4.5,1.6], face:40,
+      hit:[4.8,1.1], heel:"R", panel:3 },
+    // 其他欄位：L/R 同時給＝雙腳同時移動；jump:true 起跳；
+    // timing:{L:[0.5,1]} 控制該腳在此步的出發/落地時間；dur 這一步的秒數；
+    // extra:true 灰色的附加步（如回中心）；沒有 label 的步驟會併入上一個步驟
+  ]
+}</pre>
+    </details>
+  </div>
+</main>
+
+<script src="js/patterns.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/videos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

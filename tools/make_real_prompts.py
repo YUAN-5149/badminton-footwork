@@ -1,0 +1,50 @@
+"""產生寫實照的 GPT prompt 檔到 prompts/real/<id>.txt。用法：python tools/make_real_prompts.py"""
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "prompts" / "real"
+OUT.mkdir(parents=True, exist_ok=True)
+
+STYLE = (
+    "Photorealistic sports photography, shot on a professional DSLR, 70-200mm lens, indoor badminton hall with "
+    "green court mat and white lines, soft even arena lighting, shallow depth of field, natural skin texture, "
+    "motion realism, landscape 3:2. The subject: one adult East Asian male badminton player, about 25 years old, "
+    "short black hair, plain royal-blue t-shirt, black shorts, white socks, white badminton shoes, "
+    "holding the racket in his RIGHT hand (right-handed). Plain clothing with no logos. "
+    "NO text, no letters, no watermark, no numbers anywhere in the image. "
+)
+SIDE = "Camera at the sideline, side view, the net is on the LEFT edge of the frame. "
+
+SHOTS = {
+    # 正手後場
+    "fh_rear_1": SIDE + "He is in the center of the court doing a split-step: a small hop with both feet just leaving the floor, knees bent, weight on the balls of the feet, racket raised in front of the chest, eyes on the incoming shuttle.",
+    "fh_rear_2": SIDE + "Forehand rear-court movement: his right foot steps backward toward the back right corner, his body turns sideways so the LEFT shoulder points to the net, racket arm starts to lift behind the head.",
+    "fh_rear_3": SIDE + "Chasse step backward: his left foot slides in toward the right foot (feet close together), body still sideways to the net, racket arm cocked behind his head, left arm pointing up at the shuttle.",
+    "fh_rear_4": SIDE + "His right foot plants far back near the back line and pushes hard into the floor, knees deeply loaded, body coiled sideways, about to jump; racket cocked behind the head.",
+    "fh_rear_5": SIDE + "Jump smash at the peak: airborne, right arm fully extended hitting the shuttle above and slightly in front of his head, legs doing a scissor kick in the air, left leg swinging back about to land first. Shuttle visible at contact.",
+    # 反手後場
+    "bh_rear_1": SIDE + "He is in the center of the court doing a split-step: a small hop, knees bent, racket raised in front of the chest, ready.",
+    "bh_rear_2": "Camera behind and to the left of the player. Backhand rear-court movement: his LEFT foot steps backward toward the back LEFT corner, his upper body rotates to the left (backhand side), racket held in a backhand grip across the chest.",
+    "bh_rear_3": "Camera behind and to the left of the player. Cross step: his RIGHT foot crosses over in front of the left foot moving toward the back left corner, his back is beginning to turn toward the net, racket in backhand grip near the left shoulder.",
+    "bh_rear_4": "Camera behind and to the left of the player. His left foot steps back again deep into the back left corner, body almost fully turned with his back facing the net, racket arm bent with the elbow raised, ready to swing.",
+    "bh_rear_5": "Camera in the back left corner looking at the player. Overhead backhand clear: his RIGHT foot makes a big lunge step into the back left corner, his BACK faces the net, right elbow high and forearm snapping the racket up to hit the shuttle above his right shoulder. Shuttle visible at contact.",
+    # 正手上網
+    "fh_net_1": SIDE + "Near the middle of the court, a split-step: small hop, knees bent, racket up in front, leaning slightly forward toward the net.",
+    "fh_net_2": SIDE + "His right foot takes a small quick step forward toward the net, body low, racket held forward.",
+    "fh_net_3": SIDE + "Chasse step forward: his left foot slides in right behind the right foot, body low and leaning toward the net, racket reaching forward.",
+    "fh_net_4": SIDE + "Deep forehand net lunge right at the net: right foot far forward landing HEEL FIRST (toes slightly raised), right knee bent directly above the ankle, left leg extended straight behind with the foot dragging, right arm reaching forward with the racket just under the net tape tapping a net shot, left arm extended back for balance. Shuttle visible near the net tape.",
+    # 六點
+    "six_1": "Camera from the front-left corner of the court. Backhand net shot at the front LEFT corner: right foot lunging forward toward the left side of the net, racket in backhand grip reaching across the body, shuttle just below the net tape.",
+    "six_2": "Camera from the front-right corner of the court. Forehand net shot at the front RIGHT corner: right foot lunging forward, heel landing first, racket reaching forward on the forehand side near the net tape.",
+    "six_3": "Camera at the left sideline. Backhand mid-court defense on the LEFT side: wide side lunge with the right foot stepping across to the left, racket in backhand grip blocking a smash at waist height.",
+    "six_4": "Camera at the right sideline. Forehand mid-court defense on the RIGHT side: wide side lunge with the right foot to the right, racket on the forehand side driving the shuttle at waist height.",
+    "six_5": "Camera in the back left corner. Overhead backhand in the rear LEFT corner: his back faces the net, right foot lunging into the corner, right elbow high, hitting the shuttle above his right shoulder.",
+    "six_6": SIDE + "Jump smash in the rear RIGHT (forehand) corner: airborne, right arm fully extended hitting the shuttle overhead, scissor kick, sideways body.",
+}
+
+REF_NOTE = ("Use the attached reference image only for the player's appearance (same face, hair and outfit) "
+            "and the photographic style; the pose and camera angle must follow this description. ")
+
+for k, v in SHOTS.items():
+    (OUT / f"{k}.txt").write_text(STYLE + REF_NOTE * (k != "fh_rear_1") + v, encoding="utf-8")
+print(len(SHOTS), "prompts ->", OUT)
