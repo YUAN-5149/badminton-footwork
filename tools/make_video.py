@@ -82,7 +82,7 @@ def compose(court, photo, zoom, s, sub, pname):
         r = max(pw / cr.width, ph / cr.height); cr = cr.resize((int(cr.width * r) + 1, int(cr.height * r) + 1))
         cr = cr.crop(((cr.width - pw) // 2, (cr.height - ph) // 2, (cr.width - pw) // 2 + pw, (cr.height - ph) // 2 + ph))
         im.paste(cr, (x0, 72))
-    d.text((x0 + 4, 482), s["label"], font=f(32, True), fill=NAVY)
+    d.text((x0 + 4, 482), s["label"].replace("↺", "").strip(), font=f(32, True), fill=NAVY)
     y = 530
     if s.get("tip"):
         lines = wrap(d, "訣竅：" + s["tip"], f(24), pw - 30)

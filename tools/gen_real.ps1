@@ -4,6 +4,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $skill = Join-Path $env:USERPROFILE '.claude\skills\draw-gpt\draw-gpt.ps1'
 $raw = Join-Path $root 'img\real\_raw'
 New-Item -ItemType Directory -Force $raw | Out-Null
+$Ids = @($Ids | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 if (-not $Ids) { $Ids = Get-ChildItem (Join-Path $root 'prompts\real') -Filter *.txt | ForEach-Object { $_.BaseName } }
 $Ids = $Ids | Where-Object { -not (Get-ChildItem $raw -Filter "$($_)_*.png" -ErrorAction SilentlyContinue) }
 $jobs = @()
