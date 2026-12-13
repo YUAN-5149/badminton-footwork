@@ -8,7 +8,9 @@ let S = 84, P = null, states = [], cur = 0, t = 0, playing = false, speed = 0.75
 const $ = id => document.getElementById(id);
 
 function resize(){
-  const maxW = Math.min(640, window.innerWidth - 80);
+  const m = document.querySelector("main"), cs = getComputedStyle(m);
+  const avail = Math.min(window.innerWidth, document.documentElement.clientWidth) - parseFloat(cs.marginLeft) - parseFloat(cs.marginRight) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const maxW = Math.max(260, Math.min(640, avail));
   S = maxW / (VIEW.x1 - VIEW.x0);
   const w = maxW, h = S * (VIEW.y1 - VIEW.y0), dpr = window.devicePixelRatio || 1;
   cv.style.width = w+"px"; cv.style.height = h+"px"; cv.width = w*dpr; cv.height = h*dpr;

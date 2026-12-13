@@ -48,3 +48,13 @@
   .hint { margin-top:6px; color:#B3261E; font-size:14px; }
   #cartoon .frames { margin-top:10px; }
   @media (max-width:1300px){ .cols{ grid-template-columns:1fr; } }
+  /* ---- 手機 ---- */
+  @media (max-width:700px){
+    header { padding:10px 14px; gap:6px; } header h1 { font-size:20px; } header span { font-size:13px; }
+    nav { padding:8px 8px 0; gap:4px; } nav button { padding:7px 10px; font-size:14px; }
+    main { margin:0 6px 14px; padding:8px; gap:14px; border-radius:0 0 10px 10px; }
+    .ctrl { gap:6px; } .ctrl button { padding:6px 10px; font-size:14px; }
+    .ctrl input[type=range] { width:90px; }
+    #coord { display:none; }
+    .photoCap { font-size:16px; } .tipBox { font-size:15px; }
+  }
