@@ -50,7 +50,7 @@ const PATTERNS = [
         R:[4.55,5.0], face:80, panel:3 },
       { label:"⑤ 起跳擊球", desc:"起跳於最高點擊球，空中換腳，左腳先落地", photo:"img/real/fh_rear_5.jpg",
         tip:"右腳蹬地起跳，在最高點擊球；空中轉體換腳，左腳往後落地緩衝",
-        jump:true, hit:[4.85,5.2], L:[4.45,5.5], R:[4.95,4.95], face:30,
+        jump:true, overhead:true, hit:[5.0,4.6], L:[4.45,5.5], R:[4.95,4.95], face:30,
         timing:{L:[0.05,0.78], R:[0.15,1]}, dur:1.4, panel:4 },
       RECOVER("左腳落地後右腳蹬回，用併步回到中心", "落地就是回位的第一步，邊回位邊看對手的拍面")
     ]
@@ -401,7 +401,8 @@ function buildRoute(points){
       st[f]=[+(bx+px*side*(T.face<0?-1:1)).toFixed(2), +(by+py*side*(T.face<0?-1:1)).toFixed(2)];
       if(last){ st.label=`${T.n} ${T.name}擊球`; st.desc = T.jump? "右腳蹬地起跳擊球":"右腳跨步到位擊球";
         st.tip=T.tip; st.photo=T.photo; st.say=`${T.name}擊球。${T.tip}。`;
-        st.hit=[+(T.x+ux*0.35).toFixed(2), +(T.y+uy*0.35).toFixed(2)]; st.dur=1.1; if(T.jump) st.jump=true; }
+        st.hit=[+(T.x+ux*0.35).toFixed(2), +(T.y+uy*0.35).toFixed(2)]; st.dur=1.1;
+        if(T.jump){ st.jump=true; st.overhead=true; st.face=25; st.hit=[+(T.x-0.05).toFixed(2), +(T.y-1.3).toFixed(2)]; } }
       steps.push(st);
     });
     steps.push({ label:`↺ 從${T.name}回中心`, desc:"擊球後立刻回到中心點", L:BASE.L, R:BASE.R, face:0, extra:true, dur:1.1, target:i,
