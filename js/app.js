@@ -208,9 +208,9 @@ function render(){
     rd = p<HIT ? [lerp(rd[0],back[0],clamp(p/0.4)), lerp(rd[1],back[1],clamp(p/0.4))]
                : [lerp(back[0],th[0],clamp((p-HIT)/0.12)), lerp(back[1],th[1],clamp((p-HIT)/0.12))];
     // 羽球
-    const src=[s.hit[0]+(3.05-s.hit[0])*0.3, -0.6];
+    const src=[s.hit[0]+(3.05-s.hit[0])*0.3, -0.25];   // 從網子另一側飛來（不蓋到「球網」字）
     if(p<HIT){ const u=p/HIT; shuttle(lerp(src[0],s.hit[0],u), lerp(src[1],s.hit[1],u), Math.atan2(s.hit[1]-src[1],s.hit[0]-src[0])); }
-    else { const u=clamp((p-HIT)/0.35); shuttle(lerp(s.hit[0],3.05,u), lerp(s.hit[1],-0.6,u), Math.atan2(-0.6-s.hit[1],3.05-s.hit[0]), 1-u*0.6);
+    else { const u=clamp((p-HIT)/0.35); shuttle(lerp(s.hit[0],3.05,u), lerp(s.hit[1],-0.2,u), Math.atan2(-0.2-s.hit[1],3.05-s.hit[0]), 1-u);
       if(p<HIT+0.2){ ctx.strokeStyle="#FFB000"; ctx.lineWidth=3; for(let k=0;k<8;k++){ const an=k*Math.PI/4, r1=0.15*S, r2=0.32*S;
         ctx.beginPath(); ctx.moveTo(X(s.hit[0])+Math.cos(an)*r1, Y(s.hit[1])+Math.sin(an)*r1); ctx.lineTo(X(s.hit[0])+Math.cos(an)*r2, Y(s.hit[1])+Math.sin(an)*r2); ctx.stroke(); } } }
   }
