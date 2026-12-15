@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>羽球單打步法動畫教室</title>
-<link rel="stylesheet" href="css/style.css?v=20261215a">
+<link rel="stylesheet" href="css/style.css?v=20261215b">
 </head>
 <body>
 <header>
@@ -15,7 +15,16 @@
 <nav id="tabs"></nav>
 <main>
   <div id="courtWrap">
-    <canvas id="court"></canvas>
+    <div id="stepBar"><b id="sbTitle"></b><span id="sbDesc"></span></div>
+    <div id="stage">
+      <canvas id="court"></canvas>
+      <div class="stageR">
+        <div class="photoCard">
+          <img id="photo" alt="寫實分解動作">
+        </div>
+        <div class="tipBox" id="tipBox">💡 <span id="tip"></span></div>
+      </div>
+    </div>
     <div class="ctrl">
       <button id="prev">⏮ 上一步</button>
       <button id="play" class="main">▶ 播放</button>
@@ -44,11 +53,6 @@
       <summary>🎞 連續動作 GIF（整套步法一次看）</summary>
       <img id="gif" alt="連續動作 GIF" loading="lazy">
     </details>
-    <div class="photoCard">
-      <img id="photo" alt="寫實分解動作">
-      <div class="photoCap" id="photoCap"></div>
-    </div>
-    <div class="tipBox" id="tipBox">💡 <span id="tip"></span></div>
     <div class="cols">
       <ol id="steps"></ol>
       <div class="keys">
@@ -90,10 +94,10 @@
   </div>
 </main>
 
-<script src="js/patterns.js?v=20261215a"></script>
-<script src="js/audio.js?v=20261215a"></script>
-<script src="js/videos.js?v=20261215a"></script>
-<script src="js/gifs.js?v=20261215a"></script>
-<script src="js/app.js?v=20261215a"></script>
+<script src="js/patterns.js?v=20261215b"></script>
+<script src="js/audio.js?v=20261215b"></script>
+<script src="js/videos.js?v=20261215b"></script>
+<script src="js/gifs.js?v=20261215b"></script>
+<script src="js/app.js?v=20261215b"></script>
 </body>
 </html>

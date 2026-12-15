@@ -128,13 +128,9 @@ function shuttle(x,y,dir,alpha=1){
 function caption(s){
   const lab = P.steps[labelIndex(cur)];
   const title = lab.label || "", desc = s.label ? (s.desc||"") : (lab.desc||"");
-  ctx.font=`bold ${S*0.27}px Microsoft JhengHei`; const w1=ctx.measureText(title).width;
-  ctx.font=`${S*0.19}px Microsoft JhengHei`; const w2=ctx.measureText(desc).width;
-  const w=Math.max(w1,w2)+28, h=S*0.78;
-  ctx.fillStyle="rgba(31,58,104,.9)"; ctx.beginPath(); ctx.roundRect(X(-0.5),Y(-0.88)+S*0.62, w, h, 10); ctx.fill();
-  ctx.fillStyle="#fff"; ctx.textAlign="left"; ctx.font=`bold ${S*0.27}px Microsoft JhengHei`;
-  ctx.fillText(title, X(-0.5)+14, Y(-0.88)+S*0.62+S*0.33);
-  ctx.fillStyle="#DCE8FF"; ctx.font=`${S*0.19}px Microsoft JhengHei`; ctx.fillText(desc, X(-0.5)+14, Y(-0.88)+S*0.62+S*0.62);
+  // 動畫與寫實照共用同一條步驟字幕（在兩者上方），不再各畫一份
+  if($("sbTitle").textContent!==title) $("sbTitle").textContent=title;
+  if($("sbDesc").textContent!==desc) $("sbDesc").textContent=desc;
 }
 
 function render(){
@@ -225,7 +221,6 @@ function syncSide(){
   const ph=photoOf(li), img=$("photo");
   if(ph){ if(!img.src.endsWith(ph)){ img.style.opacity=0; img.onload=()=>img.style.opacity=1; img.src=ph; } img.parentElement.style.display=""; }
   else img.parentElement.style.display="none";
-  $("photoCap").textContent = s.label + "　" + (s.desc||"");
   $("tip").textContent = s.tip || ""; $("tipBox").style.display = s.tip ? "" : "none";
   updateFrame(s.panel);
   speak(li);
