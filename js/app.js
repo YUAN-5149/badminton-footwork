@@ -119,12 +119,39 @@ function drawPlayer(L,R,face,scale,racketDir,liftL,liftR,over=0,side=-1){
   ctx.fillStyle="rgba(255,255,255,.75)"; ctx.strokeStyle="#333"; ctx.lineWidth=2.5;
   ctx.beginPath(); ctx.ellipse(0.1*S*scale,0,0.14*S*scale,0.1*S*scale,0,0,7); ctx.fill(); ctx.stroke(); ctx.restore();
 }
-function shuttle(x,y,dir,alpha=1){
-  ctx.save(); ctx.globalAlpha=alpha; ctx.translate(X(x),Y(y)); ctx.rotate(dir);
-  ctx.fillStyle="#fff"; ctx.strokeStyle="#666"; ctx.lineWidth=1.2;
-  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-0.2*S,-0.09*S); ctx.lineTo(-0.2*S,0.09*S); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle="#E33"; ctx.beginPath(); ctx.arc(0,0,0.045*S,0,7); ctx.fill(); ctx.restore();
+function shuttle(x,y,dir,alpha=1,k=1){
+  // 羽球：球頭（軟木＋紅色束帶）在前、羽毛裙在後；dir＝飛行方向
+  const u=S*k; ctx.save(); ctx.globalAlpha=alpha; ctx.translate(X(x),Y(y)); ctx.rotate(dir);
+  ctx.fillStyle="#fff"; ctx.strokeStyle="#7A7A7A"; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(-0.05*u,-0.05*u); ctx.lineTo(-0.3*u,-0.14*u); ctx.quadraticCurveTo(-0.33*u,0,-0.3*u,0.14*u); ctx.lineTo(-0.05*u,0.05*u); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); for(const e of [-0.09,-0.03,0.03,0.09]){ ctx.moveTo(-0.06*u,e*0.4*u); ctx.lineTo(-0.3*u,e*u); } ctx.stroke();
+  ctx.fillStyle="#F4E9D8"; ctx.beginPath(); ctx.arc(0,0,0.06*u,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#D62828"; ctx.fillRect(-0.06*u,-0.055*u,0.025*u,0.11*u); ctx.restore();
 }
+// 擊球點標記：從這一段步法一開始就顯示「要去哪裡擊球」
+function hitMarker(h, hitStep, p, pc){
+  const x=X(h[0]), y=Y(h[1]), t=performance.now()/1000, pul=0.5+0.5*Math.sin(t*4);
+  const done = hitStep===cur && p>=0.62;
+  ctx.save();
+  ctx.fillStyle = done ? "rgba(255,176,0,.18)" : `rgba(255,210,122,${0.25+0.2*pul})`;
+  ctx.beginPath(); ctx.arc(x,y,0.34*S,0,7); ctx.fill();
+  ctx.setLineDash([6,5]); ctx.lineDashOffset=-t*20; ctx.strokeStyle="#E8A000"; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.arc(x,y,(0.3+0.04*pul)*S,0,7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle="#E8A000"; ctx.lineWidth=1.5; ctx.beginPath();
+  ctx.moveTo(x-0.12*S,y); ctx.lineTo(x+0.12*S,y); ctx.moveTo(x,y-0.12*S); ctx.lineTo(x,y+0.12*S); ctx.stroke();
+  if(!(hitStep===cur)) shuttle(h[0], h[1]-0.02, Math.PI/2+0.25, 0.9, 1.1);   // 還沒到擊球步：先把球擺在擊球點
+  // 標籤「🏸 擊球點」：放在擊球點離球員較遠的那一側（上或下），避免蓋住人
+  const below = pc ? pc[1] < h[1] : h[1] < 0.8;
+  let ly = below ? y+0.55*S : y-0.55*S;
+  ctx.font=`bold ${Math.max(12,S*0.2)}px Microsoft JhengHei`; ctx.textBaseline="middle"; ctx.textAlign="center";
+  const txt = done ? "擊球！" : "🏸 擊球點", w=ctx.measureText(txt).width;
+  let lx = Math.min(Math.max(x, X(-0.3)+w/2+8), X(6.4)-w/2-8);
+  if(ly < Y(0.2) || ly > Y(6.5)){ // 太靠網或底線：改放在標記的左/右側（朝球場中間）
+    ly = y; lx = h[0] > 3.05 ? x-0.4*S-w/2-6 : x+0.4*S+w/2+6; }
+  ctx.fillStyle="rgba(255,255,255,.92)"; ctx.beginPath(); ctx.roundRect(lx-w/2-6, ly-0.17*S, w+12, 0.34*S, 6); ctx.fill();
+  ctx.fillStyle="#B36B00"; ctx.fillText(txt, lx, ly+1); ctx.textBaseline="alphabetic"; ctx.textAlign="left"; ctx.restore();
+}
+function nextHitStep(i){ for(let k=i;k<P.steps.length;k++) if(P.steps[k].hit) return k; return -1; }
 function caption(s){
   const lab = P.steps[labelIndex(cur)];
   const title = lab.label || "", desc = s.label ? (s.desc||"") : (lab.desc||"");
@@ -138,6 +165,7 @@ function render(){
   const s = P.steps[cur], a = states[cur], b = states[cur+1];
   const D = stepDur(s), p = clamp(t / D);
   drawMarkers(s.target);
+  { const hk=nextHitStep(cur); if(hk>=0) hitMarker(P.steps[hk].hit, hk, p, [(b.L[0]+b.R[0])/2,(b.L[1]+b.R[1])/2]); }
   // 腳印軌跡
   if($("trail").checked){
     const from = P.trailMax ? Math.max(0, cur - P.trailMax) : 0;
