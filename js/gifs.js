@@ -1,0 +1,1 @@
+const GIFS = {"bh_kill": "img/gif/bh_kill.gif", "bh_mid": "img/gif/bh_mid.gif", "bh_net": "img/gif/bh_net.gif", "bh_rear": "img/gif/bh_rear.gif", "bh_smash_net": "img/gif/bh_smash_net.gif", "fh_kill": "img/gif/fh_kill.gif", "fh_mid": "img/gif/fh_mid.gif", "fh_net": "img/gif/fh_net.gif", "fh_rear": "img/gif/fh_rear.gif", "smash_net": "img/gif/smash_net.gif"};

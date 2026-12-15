@@ -16,3 +16,10 @@
 步驟加 `overhead:true` = 正手高手擊球（手舉在右肩上方、拍子從腦後經右側揮到前上方）；
 `around:true` = 頭頂擊球（右臂繞過頭頂、拍子從左後方經左側揮到左前方，用在反手區）。
 hit 座標要放在身體前方（正手放右前、頭頂放左前）。改完要重出該步法影片。
+
+## 連續動作 GIF（gpt-6.3-astra）
+- `python tools/make_gif_prompts.py` → `prompts/gif/<id>.txt`（≤5 格排一列，6 格以上排 2 列）
+- `powershell -File tools/gen_gif.ps1 -Ids "a,b"` → draw-gpt 加 `-Model gpt-6.3-astra` 與該步法已驗證的參考照，產出 `img/gif/_raw/`（不進 git）
+- **每張都要肉眼檢查是不是右手持拍**；反手背對/正對鏡頭最容易畫成左手，要在提示詞寫明拍子在畫面哪一側
+- `python tools/make_gif.py <ids>` → 切格＋疊繁中字卡 → `img/gif/<id>.gif` 與 `js/gifs.js`；側欄「連續動作 GIF」卡片自動顯示
+- 改了 JS/CSS 記得把 index.html 的 `?v=` 版號往上加

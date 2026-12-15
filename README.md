@@ -45,3 +45,6 @@ tools/make_video.py   輸出教學影片（headless Edge 擷取動畫幀＋Pillo
 2. `python tools/build_audio.py`（只重配改過的句子）
 3. `python tools/make_video.py [id]`（重出影片）
 4. commit & push，GitHub Pages 會自動更新
+
+## 連續動作 GIF
+每個步法（六點跑位除外）都有一張由 gpt-6.3 產生的寫實連續動作 GIF，含繁中步驟字卡，在右側欄最上方。製作流程見 CLAUDE.md。

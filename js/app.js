@@ -254,6 +254,8 @@ function loadPattern(i){
     li.innerHTML=`<b>${s.label}</b><small>${s.desc||""}</small>`; li.onclick=()=>stepTo(k); ol.appendChild(li); });
   const v = (typeof VIDEOS!=="undefined") && VIDEOS[P.id]; const vl=$("videoLink");
   if(v){ vl.href=v; vl.style.display="inline-block"; } else vl.style.display="none";
+  const gf = (typeof GIFS!=="undefined") && GIFS[P.id];
+  $("gifBox").style.display = gf ? "" : "none"; if(gf) $("gif").src = gf;
   imgNat=null; $("cartoon").style.display=P.image?"":"none";
   if(P.image){ const im=$("stripImg"); im.onload=()=>{ imgNat={w:im.naturalWidth,h:im.naturalHeight}; updateFrame(P.steps[labelIndex(cur)].panel); }; im.src=P.image; }
   syncSide();

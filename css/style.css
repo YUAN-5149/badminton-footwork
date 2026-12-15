@@ -58,3 +58,7 @@
     #coord { display:none; }
     .photoCap { font-size:16px; } .tipBox { font-size:15px; }
   }
+  /* ---- 連續動作 GIF ---- */
+  #gifBox { margin:0 0 12px; background:#1F3A68; border-radius:10px; padding:6px 8px 8px; }
+  #gifBox summary { color:#FFD27A; font-weight:bold; cursor:pointer; padding:4px 2px; }
+  #gif { display:block; width:100%; max-width:420px; margin:6px auto 0; border-radius:6px; }
