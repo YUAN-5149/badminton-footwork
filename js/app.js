@@ -10,7 +10,10 @@ const $ = id => document.getElementById(id);
 function resize(){
   const m = document.querySelector("main"), cs = getComputedStyle(m);
   const avail = Math.min(window.innerWidth, document.documentElement.clientWidth) - parseFloat(cs.marginLeft) - parseFloat(cs.marginRight) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const maxW = Math.max(260, Math.min(640, avail));
+  // 球場與右邊的連續動作格並排時，要扣掉右欄寬度
+  const st=$("stage"), sr=document.querySelector(".stageR");
+  const sideBySide = st && sr && getComputedStyle(st).flexDirection==="row";
+  const maxW = Math.max(260, Math.min(640, avail - (sideBySide ? sr.getBoundingClientRect().width + 12 : 0)));
   S = maxW / (VIEW.x1 - VIEW.x0);
   const w = maxW, h = S * (VIEW.y1 - VIEW.y0), dpr = window.devicePixelRatio || 1;
   cv.style.width = w+"px"; cv.style.height = h+"px"; cv.width = w*dpr; cv.height = h*dpr;
@@ -249,6 +252,10 @@ function syncSide(){
   const ph=photoOf(li), img=$("photo");
   if(ph){ if(!img.src.endsWith(ph)){ img.style.opacity=0; img.onload=()=>img.style.opacity=1; img.src=ph; } img.parentElement.style.display=""; }
   else img.parentElement.style.display="none";
+  // 連續動作格：跟目前步驟同步，放在球場動畫旁邊
+  const G = (typeof GIFS!=="undefined") && GIFS[P.id], mf = G && G.frames && G.frames[li], mv=$("motion");
+  if(mf){ if(!mv.src.endsWith(mf)){ mv.style.opacity=0; mv.onload=()=>mv.style.opacity=1; mv.src=mf; }
+    const ks=Object.keys(G.frames).map(Number); $("motionBadge").textContent=`🎞 連續動作 ${ks.indexOf(li)+1} / ${ks.length}`; }
   $("tip").textContent = s.tip || ""; $("tipBox").style.display = s.tip ? "" : "none";
   updateFrame(s.panel);
   speak(li);
@@ -278,7 +285,12 @@ function loadPattern(i){
   const v = (typeof VIDEOS!=="undefined") && VIDEOS[P.id]; const vl=$("videoLink");
   if(v){ vl.href=v; vl.style.display="inline-block"; } else vl.style.display="none";
   const gf = (typeof GIFS!=="undefined") && GIFS[P.id];
-  $("gifBox").style.display = gf ? "" : "none"; if(gf) $("gif").src = gf;
+  $("gifBox").style.display = gf ? "" : "none"; if(gf) $("gif").src = gf.gif || gf;
+  // 有連續動作格 → 動作格放球場旁、寫實照移到右側欄；沒有（六點跑位）→ 寫實照放球場旁
+  const hasFrames = !!(gf && gf.frames && Object.keys(gf.frames).length);
+  $("motionCard").style.display = hasFrames ? "" : "none";
+  $(hasFrames ? "photoSlotSide" : "photoSlotStage").appendChild(document.querySelector(".photoCard"));
+  $("motion").removeAttribute("src");
   imgNat=null; $("cartoon").style.display=P.image?"":"none";
   if(P.image){ const im=$("stripImg"); im.onload=()=>{ imgNat={w:im.naturalWidth,h:im.naturalHeight}; updateFrame(P.steps[labelIndex(cur)].panel); }; im.src=P.image; }
   syncSide();

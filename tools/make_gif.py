@@ -108,6 +108,13 @@ def build(pid, P):
     panels = split_panels(Image.open(raws[-1]).convert("RGB"), n)
     tmp = ImageDraw.Draw(Image.new("RGB", (1, 1))); fD = ImageFont.truetype(FR, 21)
     nl = max(len(wrap(tmp, s.get("desc", ""), fD, W - 32)) for s in steps)
+    # 每一格另存成單張（無字），網頁放在球場動畫旁邊、跟著目前步驟同步切換
+    fdir = OUT / "frames" / pid; fdir.mkdir(parents=True, exist_ok=True)
+    for old in fdir.glob("*.jpg"): old.unlink()
+    idx = [k for k, s in enumerate(P[pid]["steps"]) if s.get("label")]
+    for k, pn in zip(idx, panels):
+        pw, ph = pn.size
+        pn.crop((0, int(ph * crop[0]), pw, int(ph * crop[1]))).save(fdir / f"{k}.jpg", quality=88)
     frames = [frame(pn, crop, st, i, n, P[pid]["name"], nl) for i, (pn, st) in enumerate(zip(panels, steps))]
     H = max(f.height for f in frames)
     canvas = []
@@ -127,7 +134,10 @@ def build(pid, P):
 
 
 def write_js():
-    gifs = {p.stem: f"img/gif/{p.name}" for p in sorted(OUT.glob("*.gif"))}
+    gifs = {}
+    for p in sorted(OUT.glob("*.gif")):
+        fr = {int(f.stem): f"img/gif/frames/{p.stem}/{f.name}" for f in sorted((OUT / "frames" / p.stem).glob("*.jpg"))}
+        gifs[p.stem] = {"gif": f"img/gif/{p.name}", "frames": fr}
     (ROOT / "js" / "gifs.js").write_text("const GIFS = " + json.dumps(gifs, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 
