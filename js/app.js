@@ -237,7 +237,7 @@ function speak(li){
   VO.pause();
   if(!voiceOn() || !playing) return;
   const a = AUDIO[P.id] && AUDIO[P.id][li]; if(!a) return;
-  VO.src = a.file; VO.playbackRate = Math.max(0.75, Math.min(1.5, speed/0.75));
+  VO.muted = false; VO.src = a.file; VO.playbackRate = Math.max(0.75, Math.min(1.5, speed/0.75));
   VO.play().then(()=>{ unlocked=true; $("voiceHint").style.display="none"; })
           .catch(()=>{ $("voiceHint").style.display=""; });
 }
@@ -297,7 +297,19 @@ $("restart").onclick=()=>stepTo(0);
 $("speed").oninput=e=>{ speed=+e.target.value; $("spd").textContent=speed+"x"; VO.playbackRate=Math.max(0.75, Math.min(1.5, speed/0.75)); };
 $("voice").onchange=()=>{ if(!voiceOn()) VO.pause(); else lastLabel=-1; };
 if(!hasAudio()) $("voice").parentElement.style.display="none";
-document.addEventListener("pointerdown",()=>{ if(!unlocked && playing && voiceOn()){ unlocked=true; lastLabel=-1; } }, {once:false});
+// 手機（iOS Safari / Android Chrome）只允許「在使用者點擊當下」開始播放聲音。
+// 觸控時 pointerdown 不算有效手勢，要用 pointerup / touchend / click，而且必須在事件裡直接呼叫 play()。
+// 只要成功播過一次，之後同一個 Audio 換音檔自動播放就不會再被擋。
+function gestureUnlock(){
+  if(unlocked || !voiceOn()) return;
+  const li=labelIndex(cur), a=AUDIO[P.id] && AUDIO[P.id][li];
+  if(playing && a){ lastLabel=li; speak(li); return; }        // 播放中：直接在這次點擊裡唸目前這一步
+  if(!a) return;                                                // 暫停中：靜音播一下把聲音解鎖
+  VO.muted=true; VO.src=a.file;
+  VO.play().then(()=>{ VO.pause(); VO.currentTime=0; VO.muted=false; unlocked=true; $("voiceHint").style.display="none"; })
+          .catch(()=>{ VO.muted=false; });
+}
+["pointerup","touchend","click","keydown"].forEach(ev => document.addEventListener(ev, gestureUnlock));
 document.addEventListener("keydown",e=>{ if(e.code==="Space"){e.preventDefault();$("play").click();} if(e.code==="ArrowRight")$("next").click(); if(e.code==="ArrowLeft")$("prev").click(); });
 cv.addEventListener("click",e=>{ const rc=cv.getBoundingClientRect(); const x=(e.clientX-rc.left)/S+VIEW.x0, y=(e.clientY-rc.top)/S+VIEW.y0;
   const txt=`[${x.toFixed(2)},${y.toFixed(2)}]`; $("coord").textContent=`座標 ${txt}（已複製，可貼到 patterns.js 的 L / R / hit）`; navigator.clipboard?.writeText(txt).catch(()=>{}); });
